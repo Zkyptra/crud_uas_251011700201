@@ -12,6 +12,7 @@
 return [
 
     'nama'    => 'LibraryHub',
+    'auto_migrate' => env('AUTO_MIGRATE', false),
     'tagline' => 'Tempat buku hidup, gagasan tumbuh',
     'singkat' => 'Perpustakaan digital yang menata koleksi buku agar mudah dicari, dibaca, dan dikelola.',
 
