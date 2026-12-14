@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,8 +23,10 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * KHUSUS HOSTING tanpa terminal (mis. Wasmer): jika AUTO_MIGRATE=true diatur di server
-     * dan tabel "books" belum ada, jalankan "migrate --seed" otomatis pada request pertama.
+     * KHUSUS HOSTING tanpa terminal (mis. Wasmer): jika AUTO_MIGRATE=true diatur di server,
+     * - tabel yang belum ada dibuat otomatis (migrate), dan
+     * - jika tabel users masih kosong, data awal (admin + buku contoh) diisi (seed).
+     * Di komputer lokal AUTO_MIGRATE tidak diatur, jadi bagian ini tidak berjalan.
      */
     private function migrasiOtomatisJikaDiminta(): void
     {
@@ -32,8 +35,12 @@ class AppServiceProvider extends ServiceProvider
         }
 
         try {
-            if (! Schema::hasTable('books')) {
-                Artisan::call('migrate', ['--force' => true, '--seed' => true]);
+            if (! Schema::hasTable('books') || ! Schema::hasTable('sessions') || ! Schema::hasTable('users')) {
+                Artisan::call('migrate', ['--force' => true]);
+            }
+
+            if (DB::table('users')->count() === 0) {
+                Artisan::call('db:seed', ['--force' => true]);
             }
         } catch (\Throwable $e) {
             report($e);
